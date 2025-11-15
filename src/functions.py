@@ -1,0 +1,10 @@
+import pandas as pd
+from pathlib import Path
+
+DATA_PATH = Path("data/financial_transactions.csv")
+
+def load_data() -> pd.DataFrame:
+    """Load and parse the 100k-row financial dataset."""
+    df = pd.read_csv(DATA_PATH, parse_dates=['date'])
+    print(f"Loaded {len(df):,} transactions from {df['date'].min().date()} to {df['date'].max().date()}")
+    return df
