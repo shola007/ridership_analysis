@@ -8,3 +8,12 @@ def load_data() -> pd.DataFrame:
     df = pd.read_csv(DATA_PATH, parse_dates=['date'])
     print(f"Loaded {len(df):,} transactions from {df['date'].min().date()} to {df['date'].max().date()}")
     return df
+
+def clean_data(df: pd.DataFrame) -> pd.DataFrame:
+    """Clean: drop NaN, fix amount."""
+    original = len(df)
+    df = df.dropna()
+    df['amount'] = pd.to_numeric(df['amount'], errors='coerce')
+    df = df.dropna(subset=['amount'])
+    print(f"Cleaned: {original} → {len(df)}")
+    return df
