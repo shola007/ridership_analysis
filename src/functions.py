@@ -17,3 +17,12 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=['amount'])
     print(f"Cleaned: {original} → {len(df)}")
     return df
+
+def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
+    """Rich report for one customer."""
+    cust = df[df['customer_id'] == customer_id]
+    return {
+        'total_spent': cust[cust['amount'] < 0]['amount'].sum().round(2),
+        'total_received': cust[cust['amount'] > 0]['amount'].sum().round(2),
+        'count': len(cust)
+    }
