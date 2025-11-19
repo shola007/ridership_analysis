@@ -36,3 +36,33 @@ def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
         summary.setdefault(t, 0.0)
     
     return summary
+
+
+
+
+
+
+
+def get_top_customers(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """
+    US#7: Identifies the top n customers by total sales amount.
+    
+    Satisfies Acceptance Criteria:
+    - Returns exactly n customers (default 10).
+    - Sorted by total amount (highest first).
+    - Sums all payment types for each customer.
+    """
+    # Group by customer_id, sum ALL amounts, sort descending, and take top n
+    top_customers = (
+        df.groupby('customer_id')['amount']
+        .sum()
+        .sort_values(ascending=False)
+        .head(n)
+        .reset_index()
+    )
+    
+    # Rename columns to match requirements
+    top_customers.columns = ['customer_id', 'total_sales']
+    
+    print(f"Identified top {n} customers by total sales.")
+    return top_customers
