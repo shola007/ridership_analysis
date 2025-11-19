@@ -17,13 +17,25 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=['amount'])
     print(f"Cleaned: {original} → {len(df)}")
     return df
-
+  
 def summarize_by_type(df: pd.DataFrame) -> dict:
     """Total by type."""
     totals = df.groupby('type')['amount'].sum().round(2).to_dict()
     print("By type:", totals)
     return totals
 
+def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
+    """Return summary for one customer — grouped by transaction type."""
+    cust = df[df['customer_id'] == customer_id]
+    
+    if cust.empty:
+        return {"error": f"Customer ID {customer_id} not found"}
+    
+    summary = cust.groupby('type')['amount'].sum().round(2).to_dict()
+    for t in ['credit', 'debit', 'transfer']:
+        summary.setdefault(t, 0.0)
+    
+    return summary
 
 
 
