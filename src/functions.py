@@ -25,10 +25,14 @@ def summarize_by_type(df: pd.DataFrame) -> dict:
     return totals
 
 def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
-    """Rich report for one customer."""
+    """Return summary for one customer — grouped by transaction type."""
     cust = df[df['customer_id'] == customer_id]
-    return {
-        'total_spent': cust[cust['amount'] < 0]['amount'].sum().round(2),
-        'total_received': cust[cust['amount'] > 0]['amount'].sum().round(2),
-        'count': len(cust)
-    }
+    
+    if cust.empty:
+        return {"error": f"Customer ID {customer_id} not found"}
+    
+    summary = cust.groupby('type')['amount'].sum().round(2).to_dict()
+    for t in ['credit', 'debit', 'transfer']:
+        summary.setdefault(t, 0.0)
+    
+    return summary
