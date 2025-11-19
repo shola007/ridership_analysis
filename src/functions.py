@@ -18,7 +18,7 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=['amount'])
     print(f"Cleaned: {original} → {len(df)}")
     return df
-
+  
 def summarize_by_type(df: pd.DataFrame) -> dict:
     """Total by type."""
     totals = df.groupby('type')['amount'].sum().round(2).to_dict()
@@ -42,3 +42,46 @@ def get_average_sales_by_payment_type(df: pd.DataFrame) -> Dict[str, float]:
         if k not in result:
             result[k] = float(v)
     return result
+  
+def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
+    """Return summary for one customer — grouped by transaction type."""
+    cust = df[df['customer_id'] == customer_id]
+    
+    if cust.empty:
+        return {"error": f"Customer ID {customer_id} not found"}
+    
+    summary = cust.groupby('type')['amount'].sum().round(2).to_dict()
+    for t in ['credit', 'debit', 'transfer']:
+        summary.setdefault(t, 0.0)
+    
+    return summary
+
+
+
+
+
+
+
+def get_top_customers(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """
+    US#7: Identifies the top n customers by total sales amount.
+    
+    Satisfies Acceptance Criteria:
+    - Returns exactly n customers (default 10).
+    - Sorted by total amount (highest first).
+    - Sums all payment types for each customer.
+    """
+    # Group by customer_id, sum ALL amounts, sort descending, and take top n
+    top_customers = (
+        df.groupby('customer_id')['amount']
+        .sum()
+        .sort_values(ascending=False)
+        .head(n)
+        .reset_index()
+    )
+    
+    # Rename columns to match requirements
+    top_customers.columns = ['customer_id', 'total_sales']
+    
+    print(f"Identified top {n} customers by total sales.")
+    return top_customers
