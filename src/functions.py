@@ -17,6 +17,12 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=['amount'])
     print(f"Cleaned: {original} → {len(df)}")
     return df
+  
+def summarize_by_type(df: pd.DataFrame) -> dict:
+    """Total by type."""
+    totals = df.groupby('type')['amount'].sum().round(2).to_dict()
+    print("By type:", totals)
+    return totals
 
 def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
     """Rich report for one customer."""
