@@ -1,3 +1,4 @@
+from typing import Dict, Any, Optional
 import pandas as pd
 from pathlib import Path
 
@@ -24,6 +25,24 @@ def summarize_by_type(df: pd.DataFrame) -> dict:
     print("By type:", totals)
     return totals
 
+# -------------------------
+# User Story 6 - Payment Method Size Analysis
+# -------------------------
+def get_average_sales_by_payment_type(df: pd.DataFrame) -> Dict[str, float]:
+    """
+    Return average amount per transaction 'type' (credit, debit, transfer).
+    """
+    grouped = df.groupby("type")["amount"].mean().to_dict()
+    result = {
+        "credit": float(grouped.get("credit", 0.0)),
+        "debit": float(grouped.get("debit", 0.0)),
+        "transfer": float(grouped.get("transfer", 0.0)),
+    }
+    for k, v in grouped.items():
+        if k not in result:
+            result[k] = float(v)
+    return result
+  
 def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
     """Return summary for one customer — grouped by transaction type."""
     cust = df[df['customer_id'] == customer_id]
