@@ -1,10 +1,15 @@
-from typing import Dict, Any, Optional
-import pandas as pd
-from pathlib import Path
 import os 
-#DATA_PATH = Path("data/financial_transactions.csv")
+import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
+from typing import Dict, Any, Optional
+from pathlib import Path
+
+# DATA_PATH = Path("data/financial_transactions.csv")
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_PATH = os.path.join(BASE_DIR, "data", "financial_transactions.csv")
+
+# User Story 1 & 2 - Load and Clean Data
 
 def load_data() -> pd.DataFrame:
     """Load and parse the 100k-row financial dataset."""
@@ -20,7 +25,9 @@ def clean_data(df: pd.DataFrame) -> pd.DataFrame:
     df = df.dropna(subset=['amount'])
     print(f"Cleaned: {original} → {len(df)}")
     return df
-  
+
+# User Story 3 - Total Sales by Type
+
 def summarize_by_type(df: pd.DataFrame) -> dict:
     """Total by ty
     git pe."""
@@ -28,24 +35,8 @@ def summarize_by_type(df: pd.DataFrame) -> dict:
     print("By type:", totals)
     return totals
 
-# -------------------------
-# User Story 6 - Payment Method Size Analysis
-# -------------------------
-def get_average_sales_by_payment_type(df: pd.DataFrame) -> Dict[str, float]:
-    """
-    Return average amount per transaction 'type' (credit, debit, transfer).
-    """
-    grouped = df.groupby("type")["amount"].mean().to_dict()
-    result = {
-        "credit": float(grouped.get("credit", 0.0)),
-        "debit": float(grouped.get("debit", 0.0)),
-        "transfer": float(grouped.get("transfer", 0.0)),
-    }
-    for k, v in grouped.items():
-        if k not in result:
-            result[k] = float(v)
-    return result
-  
+# User Story 4 - Customer Report
+
 def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
     """Return summary for one customer — grouped by transaction type."""
     cust = df[df['customer_id'] == customer_id]
@@ -58,44 +49,9 @@ def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
         summary.setdefault(t, 0.0)
     
     return summary
-#print test!
 
 
-
-
-
-
-def get_top_customers(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
-    """
-    US#7: Identifies the top n customers by total sales amount.
-    
-    Satisfies Acceptance Criteria:
-    - Returns exactly n customers (default 10).
-    - Sorted by total amount (highest first).
-    - Sums all payment types for each customer.
-    """
-    # Group by customer_id, sum ALL amounts, sort descending, and take top n
-    top_customers = (
-        df.groupby('customer_id')['amount']
-        .sum()
-        .sort_values(ascending=False)
-        .head(n)
-        .reset_index()
-    )
-    
-    # Rename columns to match requirements
-    top_customers.columns = ['customer_id', 'total_sales']
-    
-    print(f"Identified top {n} customers by total sales.")
-    return top_customers
-
-
-#User story 5 
-
-import pandas as pd  # ← ADD THIS (missing!)
-import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
+# User story 5 
 
 OUTPUT_PATH = Path("output")
 OUTPUT_PATH.mkdir(exist_ok=True)
@@ -125,3 +81,49 @@ def plot_monthly_trends(df: pd.DataFrame):
     fig.savefig(path, dpi=150, bbox_inches='tight')
     print(f"Saved: {path}")
     return fig
+
+
+# User Story 6 - Payment Method Size Analysis
+
+def get_average_sales_by_payment_type(df: pd.DataFrame) -> Dict[str, float]:
+    """
+    Return average amount per transaction 'type' (credit, debit, transfer).
+    """
+    grouped = df.groupby("type")["amount"].mean().to_dict()
+    result = {
+        "credit": float(grouped.get("credit", 0.0)),
+        "debit": float(grouped.get("debit", 0.0)),
+        "transfer": float(grouped.get("transfer", 0.0)),
+    }
+    for k, v in grouped.items():
+        if k not in result:
+            result[k] = float(v)
+    return result
+
+# User Story 7 - Top Customers Report
+
+def get_top_customers(df: pd.DataFrame, n: int = 10) -> pd.DataFrame:
+    """
+    US#7: Identifies the top n customers by total sales amount.
+    
+    Satisfies Acceptance Criteria:
+    - Returns exactly n customers (default 10).
+    - Sorted by total amount (highest first).
+    - Sums all payment types for each customer.
+    """
+    # Group by customer_id, sum ALL amounts, sort descending, and take top n
+    top_customers = (
+        df.groupby('customer_id')['amount']
+        .sum()
+        .sort_values(ascending=False)
+        .head(n)
+        .reset_index()
+    )
+    
+    # Rename columns to match requirements
+    top_customers.columns = ['customer_id', 'total_sales']
+    
+    print(f"Identified top {n} customers by total sales.")
+    return top_customers
+
+
