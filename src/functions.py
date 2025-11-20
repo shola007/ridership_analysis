@@ -58,7 +58,7 @@ def customer_report(df: pd.DataFrame, customer_id: int) -> dict:
         summary.setdefault(t, 0.0)
     
     return summary
-
+#print test!
 
 
 
