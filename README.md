@@ -36,9 +36,13 @@ financial\_project/
 │   ├── \_\_init\_\_.py  
 │   ├── functions.py                \# Reusable logic (returns objects)  
 │   └── main.py                     \# Main execution script  
-├── tests/  
-│   ├── \_\_init\_\_.py  
-│   ├── test\_us\_4.py                \# Unit tests  
+├── tests/                           \# Unit tests <br>
+│   ├── test\_us\_1.py              <br>
+│   ├── test\_us\_2.py              <br>
+│   ├── test\_us\_3.py              <br>
+│   ├── test\_us\_4.py              <br>
+│   ├── test\_us\_5.py              <br>
+│   ├── test\_us\_6.py              <br>
 │   └── test\_us\_7.py  
 ├── .gitignore  
 └── README.md
